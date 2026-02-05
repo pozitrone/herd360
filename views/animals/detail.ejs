@@ -14,71 +14,270 @@
 <div class="alert alert-error"><%= error %></div>
 <% } %>
 
-<div class="detail-grid">
-  <div class="card">
-    <h2>Hayvan Bilgileri</h2>
-    <div class="info-grid">
-      <div class="info-item">
-        <span class="info-label">Küpe No</span>
-        <span class="info-value"><%= animal.ear_tag %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">İsim</span>
-        <span class="info-value"><%= animal.name || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Irk</span>
-        <span class="info-value"><%= animal.breed || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Cinsiyet</span>
-        <span class="info-value"><span class="badge badge-<%= animal.gender === 'Dişi' ? 'female' : 'male' %>"><%= animal.gender %></span></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Doğum Tarihi</span>
-        <span class="info-value"><%= animal.birth_date || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Ağırlık</span>
-        <span class="info-value"><%= animal.weight ? animal.weight + ' kg' : '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Renk</span>
-        <span class="info-value"><%= animal.color || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Edinim Tarihi</span>
-        <span class="info-value"><%= animal.acquisition_date %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Edinim Şekli</span>
-        <span class="info-value"><%= animal.acquisition_type || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Durum</span>
-        <span class="info-value"><span class="badge badge-<%= animal.status === 'Aktif' ? 'active' : 'inactive' %>"><%= animal.status %></span></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Anne Küpe No</span>
-        <span class="info-value"><%= animal.mother_ear_tag || '-' %></span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Baba Küpe No</span>
-        <span class="info-value"><%= animal.father_ear_tag || '-' %></span>
-      </div>
+<!-- ===================== KİMLİK BİLGİLERİ ===================== -->
+<div class="card">
+  <h2 class="section-title">Kimlik Bilgileri</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Küpe No</span>
+      <span class="info-value"><%= animal.ear_tag %></span>
     </div>
-    <% if (animal.notes) { %>
-    <div class="info-item" style="margin-top: 1rem;">
-      <span class="info-label">Notlar</span>
-      <span class="info-value"><%= animal.notes %></span>
+    <div class="info-item">
+      <span class="info-label">İsim</span>
+      <span class="info-value"><%= animal.name || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Ulusal Kimlik No</span>
+      <span class="info-value"><%= animal.national_id || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Pasaport No</span>
+      <span class="info-value"><%= animal.passport_no || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Mikroçip No</span>
+      <span class="info-value"><%= animal.chip_no || '-' %></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FİZİKSEL ÖZELLİKLER ===================== -->
+<div class="card">
+  <h2 class="section-title">Fiziksel Özellikler</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Irk</span>
+      <span class="info-value"><%= animal.breed || '-' %><%= animal.crossbreed_detail ? ' (' + animal.crossbreed_detail + ')' : '' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Cinsiyet</span>
+      <span class="info-value"><span class="badge badge-<%= animal.gender === 'Dişi' ? 'female' : 'male' %>"><%= animal.gender %></span></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Doğum Tarihi</span>
+      <span class="info-value"><%= animal.birth_date || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Doğum Ağırlığı</span>
+      <span class="info-value"><%= animal.birth_weight ? animal.birth_weight + ' kg' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Güncel Ağırlık</span>
+      <span class="info-value"><%= animal.weight ? animal.weight + ' kg' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Cidago Yüksekliği</span>
+      <span class="info-value"><%= animal.height ? animal.height + ' cm' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Renk</span>
+      <span class="info-value"><%= animal.color || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Boynuz</span>
+      <span class="info-value"><%= animal.horn_status || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Vücut Kondisyon Skoru</span>
+      <span class="info-value"><%= animal.body_score ? animal.body_score + ' / 5' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Doğum Tipi</span>
+      <span class="info-value"><%= animal.birth_type || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">İkiz Doğum</span>
+      <span class="info-value"><%= animal.is_twin ? 'Evet' : 'Hayır' %></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SOY BİLGİLERİ ===================== -->
+<div class="card">
+  <h2 class="section-title">Soy Bilgileri</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Anne Küpe No</span>
+      <span class="info-value"><%= animal.mother_ear_tag || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Baba Küpe No</span>
+      <span class="info-value"><%= animal.father_ear_tag || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Kan Hattı</span>
+      <span class="info-value"><%= animal.blood_line || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Nesil</span>
+      <span class="info-value"><%= animal.generation || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Pedigri No</span>
+      <span class="info-value"><%= animal.pedigree_no || '-' %></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EDİNİM / SİGORTA ===================== -->
+<div class="card">
+  <h2 class="section-title">Edinim & Sigorta</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Edinim Tarihi</span>
+      <span class="info-value"><%= animal.acquisition_date %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Edinim Şekli</span>
+      <span class="info-value"><%= animal.acquisition_type || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Alım Fiyatı</span>
+      <span class="info-value"><%= animal.acquisition_price ? animal.acquisition_price + ' TL' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Alım Kaynağı</span>
+      <span class="info-value"><%= animal.acquisition_source || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Sigorta Poliçe No</span>
+      <span class="info-value"><%= animal.insurance_no || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Sigorta Bitiş</span>
+      <span class="info-value"><%= animal.insurance_expiry || '-' %></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== KONUM ===================== -->
+<div class="card">
+  <h2 class="section-title">Konum / Grup</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Ahır</span>
+      <span class="info-value"><%= animal.barn || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Padok</span>
+      <span class="info-value"><%= animal.paddock || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Grup</span>
+      <span class="info-value"><%= animal.group_name || '-' %></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ÜREME (DİŞİ) ===================== -->
+<% if (animal.gender === 'Dişi') { %>
+<div class="card">
+  <h2 class="section-title">Üreme Bilgileri</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Gebelik Durumu</span>
+      <span class="info-value"><span class="badge badge-<%= animal.is_pregnant ? 'pregnant' : 'not-pregnant' %>"><%= animal.is_pregnant ? 'Gebe' : 'Gebe Değil' %></span></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Gebelik Başlangıcı</span>
+      <span class="info-value"><%= animal.pregnancy_date || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Tahmini Doğum</span>
+      <span class="info-value"><%= animal.expected_birth_date || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Tohumlama Tipi</span>
+      <span class="info-value"><%= animal.insemination_type || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Tohumlama Boğası</span>
+      <span class="info-value"><%= animal.insemination_bull || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Laktasyon Sayısı</span>
+      <span class="info-value"><%= animal.lactation_count || '0' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Günlük Süt Verimi</span>
+      <span class="info-value"><%= animal.daily_milk_yield ? animal.daily_milk_yield + ' lt' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Toplam Buzağı</span>
+      <span class="info-value"><%= animal.total_calves || '0' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Son Doğum Tarihi</span>
+      <span class="info-value"><%= animal.last_calving_date || '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Kuruya Çıkma</span>
+      <span class="info-value"><%= animal.dry_off_date || '-' %></span>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- ===================== BESİ (ERKEK) ===================== -->
+<% if (animal.gender === 'Erkek') { %>
+<div class="card">
+  <h2 class="section-title">Besi Bilgileri</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Hedef Ağırlık</span>
+      <span class="info-value"><%= animal.target_weight ? animal.target_weight + ' kg' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Günlük Ağırlık Artışı</span>
+      <span class="info-value"><%= animal.daily_weight_gain ? animal.daily_weight_gain + ' kg' : '-' %></span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Yem Tipi</span>
+      <span class="info-value"><%= animal.feed_type || '-' %></span>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- ===================== DURUM ===================== -->
+<div class="card">
+  <h2 class="section-title">Durum</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Durum</span>
+      <span class="info-value"><span class="badge badge-<%= animal.status === 'Aktif' ? 'active' : (animal.status === 'Karantina' || animal.status === 'Tedavide') ? 'warning' : 'inactive' %>"><%= animal.status %></span></span>
+    </div>
+    <% if (animal.departure_date) { %>
+    <div class="info-item">
+      <span class="info-label">Çıkış Tarihi</span>
+      <span class="info-value"><%= animal.departure_date %></span>
+    </div>
+    <% } %>
+    <% if (animal.departure_reason) { %>
+    <div class="info-item">
+      <span class="info-label">Çıkış Sebebi</span>
+      <span class="info-value"><%= animal.departure_reason %></span>
+    </div>
+    <% } %>
+    <% if (animal.sale_price) { %>
+    <div class="info-item">
+      <span class="info-label">Satış Fiyatı</span>
+      <span class="info-value"><%= animal.sale_price %> TL</span>
     </div>
     <% } %>
   </div>
 </div>
 
-<!-- Veteriner İşlemleri -->
+<% if (animal.notes) { %>
 <div class="card">
-  <h2>Veteriner İşlemleri</h2>
+  <h2 class="section-title">Notlar</h2>
+  <p><%= animal.notes %></p>
+</div>
+<% } %>
+
+<!-- ===================== VETERİNER İŞLEMLERİ ===================== -->
+<div class="card">
+  <h2 class="section-title">Veteriner İşlemleri</h2>
 
   <details class="vet-form-toggle">
     <summary class="btn btn-primary">+ Yeni İşlem Ekle</summary>
@@ -92,6 +291,7 @@
             <option value="Tedavi">Tedavi</option>
             <option value="Muayene">Muayene</option>
             <option value="Doğum">Doğum</option>
+            <option value="Parazit">Parazit Mücadelesi</option>
             <option value="Diğer">Diğer</option>
           </select>
         </div>

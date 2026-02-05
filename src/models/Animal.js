@@ -2,14 +2,39 @@ const { getDatabase } = require('../../config/database');
 
 const MAX_ANIMALS = 2500;
 
+const ALL_FIELDS = [
+  // Kimlik
+  'ear_tag', 'name', 'national_id', 'passport_no', 'chip_no',
+  // Fiziksel
+  'breed', 'crossbreed_detail', 'gender', 'birth_date', 'birth_weight',
+  'weight', 'height', 'color', 'horn_status', 'body_score', 'birth_type', 'is_twin',
+  // Soy
+  'mother_ear_tag', 'father_ear_tag', 'blood_line', 'generation', 'pedigree_no',
+  // Edinim
+  'acquisition_date', 'acquisition_type', 'acquisition_price', 'acquisition_source',
+  'insurance_no', 'insurance_expiry',
+  // Konum
+  'barn', 'paddock', 'group_name',
+  // Üreme (Dişi)
+  'is_pregnant', 'pregnancy_date', 'expected_birth_date', 'insemination_type',
+  'insemination_bull', 'lactation_count', 'daily_milk_yield', 'total_calves',
+  'last_calving_date', 'dry_off_date',
+  // Besi (Erkek)
+  'target_weight', 'daily_weight_gain', 'feed_type',
+  // Durum
+  'status', 'departure_date', 'departure_reason', 'sale_price',
+  // Genel
+  'notes'
+];
+
 class Animal {
-  static getAll({ search, breed, gender, status, page = 1, limit = 25 } = {}) {
+  static getAll({ search, breed, gender, status, group_name, barn, is_pregnant, page = 1, limit = 25 } = {}) {
     const db = getDatabase();
     const conditions = [];
     const params = {};
 
     if (search) {
-      conditions.push('(a.ear_tag LIKE @search OR a.name LIKE @search)');
+      conditions.push('(a.ear_tag LIKE @search OR a.name LIKE @search OR a.national_id LIKE @search)');
       params.search = `%${search}%`;
     }
     if (breed) {
@@ -23,6 +48,18 @@ class Animal {
     if (status) {
       conditions.push('a.status = @status');
       params.status = status;
+    }
+    if (group_name) {
+      conditions.push('a.group_name = @group_name');
+      params.group_name = group_name;
+    }
+    if (barn) {
+      conditions.push('a.barn = @barn');
+      params.barn = barn;
+    }
+    if (is_pregnant !== undefined && is_pregnant !== '') {
+      conditions.push('a.is_pregnant = @is_pregnant');
+      params.is_pregnant = parseInt(is_pregnant);
     }
 
     const where = conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : '';
@@ -62,7 +99,17 @@ class Animal {
 
   static getBreeds() {
     const db = getDatabase();
-    return db.prepare('SELECT DISTINCT breed FROM animals WHERE breed IS NOT NULL AND breed != \'\' ORDER BY breed').all().map(r => r.breed);
+    return db.prepare("SELECT DISTINCT breed FROM animals WHERE breed IS NOT NULL AND breed != '' ORDER BY breed").all().map(r => r.breed);
+  }
+
+  static getGroups() {
+    const db = getDatabase();
+    return db.prepare("SELECT DISTINCT group_name FROM animals WHERE group_name IS NOT NULL AND group_name != '' ORDER BY group_name").all().map(r => r.group_name);
+  }
+
+  static getBarns() {
+    const db = getDatabase();
+    return db.prepare("SELECT DISTINCT barn FROM animals WHERE barn IS NOT NULL AND barn != '' ORDER BY barn").all().map(r => r.barn);
   }
 
   static create(data) {
@@ -72,27 +119,32 @@ class Animal {
     }
 
     const db = getDatabase();
+    const fieldNames = ALL_FIELDS.filter(f => data[f] !== undefined && data[f] !== '');
+    const placeholders = fieldNames.map(f => `@${f}`);
+
+    // Ensure required defaults
+    if (!fieldNames.includes('status')) {
+      fieldNames.push('status');
+      placeholders.push('@status');
+    }
+    if (!fieldNames.includes('acquisition_type') && !data.acquisition_type) {
+      fieldNames.push('acquisition_type');
+      placeholders.push('@acquisition_type');
+    }
+
     const stmt = db.prepare(`
-      INSERT INTO animals (ear_tag, name, breed, gender, birth_date, weight, color, acquisition_date, acquisition_type, status, mother_ear_tag, father_ear_tag, notes)
-      VALUES (@ear_tag, @name, @breed, @gender, @birth_date, @weight, @color, @acquisition_date, @acquisition_type, @status, @mother_ear_tag, @father_ear_tag, @notes)
+      INSERT INTO animals (${fieldNames.join(', ')})
+      VALUES (${placeholders.join(', ')})
     `);
 
-    const result = stmt.run({
-      ear_tag: data.ear_tag,
-      name: data.name || null,
-      breed: data.breed || null,
-      gender: data.gender,
-      birth_date: data.birth_date || null,
-      weight: data.weight || null,
-      color: data.color || null,
-      acquisition_date: data.acquisition_date,
-      acquisition_type: data.acquisition_type || 'Satın Alma',
-      status: data.status || 'Aktif',
-      mother_ear_tag: data.mother_ear_tag || null,
-      father_ear_tag: data.father_ear_tag || null,
-      notes: data.notes || null
-    });
+    const params = {};
+    for (const f of fieldNames) {
+      params[f] = (data[f] === '' || data[f] === undefined) ? null : data[f];
+    }
+    if (!params.status) params.status = 'Aktif';
+    if (!params.acquisition_type) params.acquisition_type = 'Satın Alma';
 
+    const result = stmt.run(params);
     return this.getById(result.lastInsertRowid);
   }
 
@@ -101,16 +153,10 @@ class Animal {
     const fields = [];
     const params = { id };
 
-    const allowedFields = [
-      'ear_tag', 'name', 'breed', 'gender', 'birth_date', 'weight',
-      'color', 'acquisition_date', 'acquisition_type', 'status',
-      'mother_ear_tag', 'father_ear_tag', 'notes'
-    ];
-
-    for (const field of allowedFields) {
+    for (const field of ALL_FIELDS) {
       if (data[field] !== undefined) {
         fields.push(`${field} = @${field}`);
-        params[field] = data[field] || null;
+        params[field] = data[field] === '' ? null : data[field];
       }
     }
 
@@ -133,9 +179,11 @@ class Animal {
     const active = db.prepare("SELECT COUNT(*) as c FROM animals WHERE status = 'Aktif'").get().c;
     const male = db.prepare("SELECT COUNT(*) as c FROM animals WHERE gender = 'Erkek' AND status = 'Aktif'").get().c;
     const female = db.prepare("SELECT COUNT(*) as c FROM animals WHERE gender = 'Dişi' AND status = 'Aktif'").get().c;
+    const pregnant = db.prepare("SELECT COUNT(*) as c FROM animals WHERE is_pregnant = 1 AND status = 'Aktif'").get().c;
     const breeds = db.prepare("SELECT breed, COUNT(*) as count FROM animals WHERE status = 'Aktif' AND breed IS NOT NULL GROUP BY breed ORDER BY count DESC").all();
+    const groups = db.prepare("SELECT group_name, COUNT(*) as count FROM animals WHERE status = 'Aktif' AND group_name IS NOT NULL AND group_name != '' GROUP BY group_name ORDER BY count DESC").all();
 
-    return { total, active, male, female, breeds, maxAnimals: MAX_ANIMALS };
+    return { total, active, male, female, pregnant, breeds, groups, maxAnimals: MAX_ANIMALS };
   }
 }
 

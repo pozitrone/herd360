@@ -8,7 +8,7 @@
 <div class="card">
   <form method="GET" action="/animals" class="filter-form">
     <div class="filter-row">
-      <input type="text" name="search" placeholder="Küpe no veya isim ara..." value="<%= filters.search || '' %>" class="input">
+      <input type="text" name="search" placeholder="Küpe no, isim veya kimlik no ara..." value="<%= filters.search || '' %>" class="input">
       <select name="breed" class="input">
         <option value="">Tüm Irklar</option>
         <% breeds.forEach(b => { %>
@@ -23,9 +23,11 @@
       <select name="status" class="input">
         <option value="">Tüm Durumlar</option>
         <option value="Aktif" <%= filters.status === 'Aktif' ? 'selected' : '' %>>Aktif</option>
+        <option value="Karantina" <%= filters.status === 'Karantina' ? 'selected' : '' %>>Karantina</option>
+        <option value="Tedavide" <%= filters.status === 'Tedavide' ? 'selected' : '' %>>Tedavide</option>
         <option value="Satıldı" <%= filters.status === 'Satıldı' ? 'selected' : '' %>>Satıldı</option>
-        <option value="Öldü" <%= filters.status === 'Öldü' ? 'selected' : '' %>>Öldü</option>
         <option value="Kesim" <%= filters.status === 'Kesim' ? 'selected' : '' %>>Kesim</option>
+        <option value="Öldü" <%= filters.status === 'Öldü' ? 'selected' : '' %>>Öldü</option>
       </select>
       <button type="submit" class="btn btn-primary">Filtrele</button>
       <a href="/animals" class="btn">Temizle</a>
@@ -48,7 +50,8 @@
           <th>Irk</th>
           <th>Cinsiyet</th>
           <th>Doğum Tarihi</th>
-          <th>Ağırlık (kg)</th>
+          <th>Ağırlık</th>
+          <th>Grup</th>
           <th>Durum</th>
           <th>İşlem</th>
         </tr>
@@ -61,8 +64,9 @@
           <td><%= a.breed || '-' %></td>
           <td><span class="badge badge-<%= a.gender === 'Dişi' ? 'female' : 'male' %>"><%= a.gender %></span></td>
           <td><%= a.birth_date || '-' %></td>
-          <td><%= a.weight || '-' %></td>
-          <td><span class="badge badge-<%= a.status === 'Aktif' ? 'active' : 'inactive' %>"><%= a.status %></span></td>
+          <td><%= a.weight ? a.weight + ' kg' : '-' %></td>
+          <td><%= a.group_name || '-' %></td>
+          <td><span class="badge badge-<%= a.status === 'Aktif' ? 'active' : (a.status === 'Karantina' || a.status === 'Tedavide') ? 'warning' : 'inactive' %>"><%= a.status %></span></td>
           <td><a href="/animals/<%= a.id %>" class="btn btn-sm">Detay</a></td>
         </tr>
         <% }) %>

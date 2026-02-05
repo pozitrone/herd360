@@ -16,6 +16,10 @@
     <div class="stat-label">Erkek</div>
   </div>
   <div class="stat-card">
+    <div class="stat-number"><%= stats.pregnant %></div>
+    <div class="stat-label">Gebe</div>
+  </div>
+  <div class="stat-card">
     <div class="stat-number"><%= stats.total %> / <%= stats.maxAnimals %></div>
     <div class="stat-label">Toplam / Kapasite</div>
   </div>
@@ -26,17 +30,27 @@
   <h2>Irklara Göre Dağılım</h2>
   <table class="table">
     <thead>
-      <tr>
-        <th>Irk</th>
-        <th>Sayı</th>
-      </tr>
+      <tr><th>Irk</th><th>Sayı</th></tr>
     </thead>
     <tbody>
       <% stats.breeds.forEach(b => { %>
-      <tr>
-        <td><%= b.breed %></td>
-        <td><%= b.count %></td>
-      </tr>
+      <tr><td><%= b.breed %></td><td><%= b.count %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (stats.groups && stats.groups.length > 0) { %>
+<div class="card">
+  <h2>Gruplara Göre Dağılım</h2>
+  <table class="table">
+    <thead>
+      <tr><th>Grup</th><th>Sayı</th></tr>
+    </thead>
+    <tbody>
+      <% stats.groups.forEach(g => { %>
+      <tr><td><%= g.group_name %></td><td><%= g.count %></td></tr>
       <% }) %>
     </tbody>
   </table>
@@ -48,12 +62,7 @@
   <h2>Yaklaşan Veteriner Kontrolleri (30 gün)</h2>
   <table class="table">
     <thead>
-      <tr>
-        <th>Tarih</th>
-        <th>Küpe No</th>
-        <th>Hayvan</th>
-        <th>İşlem Türü</th>
-      </tr>
+      <tr><th>Tarih</th><th>Küpe No</th><th>Hayvan</th><th>İşlem Türü</th></tr>
     </thead>
     <tbody>
       <% upcoming.forEach(op => { %>
