@@ -1,0 +1,110 @@
+<%- include('../partials/header') %>
+
+<h1 class="page-title"><%= animal && animal.id ? 'Hayvan Düzenle' : 'Yeni Hayvan Ekle' %></h1>
+
+<% if (error) { %>
+<div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <form method="POST" action="<%= animal && animal.id ? '/animals/' + animal.id + '/edit' : '/animals' %>" class="form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="ear_tag">Kulak Küpesi No *</label>
+        <input type="text" id="ear_tag" name="ear_tag" value="<%= animal ? animal.ear_tag || '' : '' %>" required class="input" maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="name">İsim</label>
+        <input type="text" id="name" name="name" value="<%= animal ? animal.name || '' : '' %>" class="input" maxlength="100">
+      </div>
+
+      <div class="form-group">
+        <label for="breed">Irk</label>
+        <input type="text" id="breed" name="breed" value="<%= animal ? animal.breed || '' : '' %>" class="input" maxlength="100"
+          list="breed-list" placeholder="Simental, Holstein, vb.">
+        <datalist id="breed-list">
+          <option value="Simental">
+          <option value="Holstein">
+          <option value="Montofon">
+          <option value="Jersey">
+          <option value="Angus">
+          <option value="Hereford">
+          <option value="Yerli Kara">
+          <option value="Boz Irk">
+          <option value="Melez">
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label for="gender">Cinsiyet *</label>
+        <select id="gender" name="gender" required class="input">
+          <option value="">Seçiniz</option>
+          <option value="Dişi" <%= animal && animal.gender === 'Dişi' ? 'selected' : '' %>>Dişi</option>
+          <option value="Erkek" <%= animal && animal.gender === 'Erkek' ? 'selected' : '' %>>Erkek</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="birth_date">Doğum Tarihi</label>
+        <input type="date" id="birth_date" name="birth_date" value="<%= animal ? animal.birth_date || '' : '' %>" class="input">
+      </div>
+
+      <div class="form-group">
+        <label for="weight">Ağırlık (kg)</label>
+        <input type="number" id="weight" name="weight" value="<%= animal ? animal.weight || '' : '' %>" class="input" step="0.1" min="0" max="2000">
+      </div>
+
+      <div class="form-group">
+        <label for="color">Renk</label>
+        <input type="text" id="color" name="color" value="<%= animal ? animal.color || '' : '' %>" class="input" maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="acquisition_date">Edinim Tarihi *</label>
+        <input type="date" id="acquisition_date" name="acquisition_date" value="<%= animal ? animal.acquisition_date || '' : '' %>" required class="input">
+      </div>
+
+      <div class="form-group">
+        <label for="acquisition_type">Edinim Şekli</label>
+        <select id="acquisition_type" name="acquisition_type" class="input">
+          <option value="Satın Alma" <%= animal && animal.acquisition_type === 'Satın Alma' ? 'selected' : '' %>>Satın Alma</option>
+          <option value="Doğum" <%= animal && animal.acquisition_type === 'Doğum' ? 'selected' : '' %>>Doğum</option>
+          <option value="Diğer" <%= animal && animal.acquisition_type === 'Diğer' ? 'selected' : '' %>>Diğer</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Durum</label>
+        <select id="status" name="status" class="input">
+          <option value="Aktif" <%= animal && animal.status === 'Aktif' ? 'selected' : '' %>>Aktif</option>
+          <option value="Satıldı" <%= animal && animal.status === 'Satıldı' ? 'selected' : '' %>>Satıldı</option>
+          <option value="Öldü" <%= animal && animal.status === 'Öldü' ? 'selected' : '' %>>Öldü</option>
+          <option value="Kesim" <%= animal && animal.status === 'Kesim' ? 'selected' : '' %>>Kesim</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="mother_ear_tag">Anne Küpe No</label>
+        <input type="text" id="mother_ear_tag" name="mother_ear_tag" value="<%= animal ? animal.mother_ear_tag || '' : '' %>" class="input" maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="father_ear_tag">Baba Küpe No</label>
+        <input type="text" id="father_ear_tag" name="father_ear_tag" value="<%= animal ? animal.father_ear_tag || '' : '' %>" class="input" maxlength="50">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notlar</label>
+      <textarea id="notes" name="notes" class="input" rows="3"><%= animal ? animal.notes || '' : '' %></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><%= animal && animal.id ? 'Güncelle' : 'Kaydet' %></button>
+      <a href="<%= animal && animal.id ? '/animals/' + animal.id : '/animals' %>" class="btn">İptal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<h1 class="page-title">Sürü Yönetim Paneli</h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number"><%= stats.active %></div>
+    <div class="stat-label">Aktif Hayvan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= stats.female %></div>
+    <div class="stat-label">Dişi</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= stats.male %></div>
+    <div class="stat-label">Erkek</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= stats.total %> / <%= stats.maxAnimals %></div>
+    <div class="stat-label">Toplam / Kapasite</div>
+  </div>
+</div>
+
+<% if (stats.breeds && stats.breeds.length > 0) { %>
+<div class="card">
+  <h2>Irklara Göre Dağılım</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Irk</th>
+        <th>Sayı</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% stats.breeds.forEach(b => { %>
+      <tr>
+        <td><%= b.breed %></td>
+        <td><%= b.count %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (upcoming && upcoming.length > 0) { %>
+<div class="card">
+  <h2>Yaklaşan Veteriner Kontrolleri (30 gün)</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Tarih</th>
+        <th>Küpe No</th>
+        <th>Hayvan</th>
+        <th>İşlem Türü</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% upcoming.forEach(op => { %>
+      <tr>
+        <td><%= op.next_visit_date %></td>
+        <td><a href="/animals/<%= op.animal_id %>"><%= op.ear_tag %></a></td>
+        <td><%= op.animal_name || '-' %></td>
+        <td><%= op.operation_type %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div class="actions-row">
+  <a href="/animals" class="btn">Hayvan Listesi</a>
+  <a href="/animals/new" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
+</div>
+
+<%- include('partials/footer') %>

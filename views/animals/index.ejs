@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h1 class="page-title">Hayvan Listesi</h1>
+  <a href="/animals/new" class="btn btn-primary">+ Yeni Kayıt</a>
+</div>
+
+<div class="card">
+  <form method="GET" action="/animals" class="filter-form">
+    <div class="filter-row">
+      <input type="text" name="search" placeholder="Küpe no veya isim ara..." value="<%= filters.search || '' %>" class="input">
+      <select name="breed" class="input">
+        <option value="">Tüm Irklar</option>
+        <% breeds.forEach(b => { %>
+        <option value="<%= b %>" <%= filters.breed === b ? 'selected' : '' %>><%= b %></option>
+        <% }) %>
+      </select>
+      <select name="gender" class="input">
+        <option value="">Tüm Cinsiyetler</option>
+        <option value="Dişi" <%= filters.gender === 'Dişi' ? 'selected' : '' %>>Dişi</option>
+        <option value="Erkek" <%= filters.gender === 'Erkek' ? 'selected' : '' %>>Erkek</option>
+      </select>
+      <select name="status" class="input">
+        <option value="">Tüm Durumlar</option>
+        <option value="Aktif" <%= filters.status === 'Aktif' ? 'selected' : '' %>>Aktif</option>
+        <option value="Satıldı" <%= filters.status === 'Satıldı' ? 'selected' : '' %>>Satıldı</option>
+        <option value="Öldü" <%= filters.status === 'Öldü' ? 'selected' : '' %>>Öldü</option>
+        <option value="Kesim" <%= filters.status === 'Kesim' ? 'selected' : '' %>>Kesim</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrele</button>
+      <a href="/animals" class="btn">Temizle</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <p class="result-count">Toplam: <strong><%= total %></strong> hayvan</p>
+
+  <% if (animals.length === 0) { %>
+    <p class="empty-state">Kayıtlı hayvan bulunamadı.</p>
+  <% } else { %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Küpe No</th>
+          <th>İsim</th>
+          <th>Irk</th>
+          <th>Cinsiyet</th>
+          <th>Doğum Tarihi</th>
+          <th>Ağırlık (kg)</th>
+          <th>Durum</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% animals.forEach(a => { %>
+        <tr>
+          <td><strong><%= a.ear_tag %></strong></td>
+          <td><%= a.name || '-' %></td>
+          <td><%= a.breed || '-' %></td>
+          <td><span class="badge badge-<%= a.gender === 'Dişi' ? 'female' : 'male' %>"><%= a.gender %></span></td>
+          <td><%= a.birth_date || '-' %></td>
+          <td><%= a.weight || '-' %></td>
+          <td><span class="badge badge-<%= a.status === 'Aktif' ? 'active' : 'inactive' %>"><%= a.status %></span></td>
+          <td><a href="/animals/<%= a.id %>" class="btn btn-sm">Detay</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (totalPages > 1) { %>
+  <div class="pagination">
+    <% for (let i = 1; i <= totalPages; i++) { %>
+      <% const params = new URLSearchParams(filters); params.set('page', i); %>
+      <a href="/animals?<%= params.toString() %>" class="btn btn-sm <%= page === i ? 'btn-primary' : '' %>"><%= i %></a>
+    <% } %>
+  </div>
+  <% } %>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
